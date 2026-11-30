@@ -43,6 +43,7 @@ module data_memory #(
                                     {{16{mem[dmem_addr + 1][7]}}, mem[dmem_addr + 1], mem[dmem_addr]}; // LH
 
                 WORD: dmem_rd_data = {mem[dmem_addr + 3], mem[dmem_addr + 2], mem[dmem_addr + 1], mem[dmem_addr]}; // LW
+                default: dmem_rd_ada = 32'b0;
             endcase
         end else begin
             dmem_rd_data = 32'd0;
