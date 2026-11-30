@@ -31,6 +31,12 @@ module id_ex_reg (
     input logic dmem_zero_extend_in,
     input logic rf_wr_en_in,
 
+    // Flush
+    input logic ex_pc_redirect,
+
+    // Bubble
+    input logic load_use_hazard,
+
     // Outputs
     output logic valid_out,
     output logic [31:0] pc_out,
@@ -56,6 +62,10 @@ module id_ex_reg (
     output logic rf_wr_en_out
 );
 
+    logic flush;
+
+    assign flush = ex_pc_redirect || load_use_hazard;
+
     always_ff @(posedge clk or negedge reset_n) begin
         if (!reset_n) begin
             valid_out <= 1'b0;
@@ -67,6 +77,30 @@ module id_ex_reg (
             funct3_out <= 3'b0;
             b_type_out <= 1'b0;
 
+
+            rs1_data_out <= 32'b0;
+            rs2_data_out <= 32'b0;
+            immediate_out <= 32'b0;
+
+            pc_sel_out <= 1'b0;
+            op1_sel_out <= 1'b0;
+            op2_sel_out <= 1'b0;
+            alu_op_out <= ADD; // Default
+            rf_wr_data_sel_out <= WB_SRC_ALU;
+            dmem_req_out <= 1'b0;
+            dmem_size_out <= BYTE;
+            dmem_wr_en_out <= 1'b0;
+            dmem_zero_extend_out <= 1'b0;
+            rf_wr_en_out <= 1'b0;
+        end else if (flush) begin
+            valid_out <= 1'b0;
+
+            pc_out <= 32'b0;
+            rs1_addr_out <= 5'b0;
+            rs2_addr_out <= 5'b0;
+            rd_addr_out <= 5'b0;
+            funct3_out <= 3'b0;
+            b_type_out <= 1'b0;
 
             rs1_data_out <= 32'b0;
             rs2_data_out <= 32'b0;
