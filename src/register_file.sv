@@ -29,8 +29,8 @@ module register_file (
         end
     end
 
-    // Read logic
-    assign rs1_data = regs[rs1_addr];
-    assign rs2_data = regs[rs2_addr];
+    // Read logic + write-through
+    assign rs1_data = (rf_wr_en && rd_addr != 0 && rd_addr == rs1_addr) ? wr_data : regs[rs1_addr];
+    assign rs2_data = (rf_wr_en && rd_addr != 0 && rd_addr == rs2_addr) ? wr_data : regs[rs2_addr];
 
 endmodule
