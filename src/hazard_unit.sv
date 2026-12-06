@@ -31,5 +31,5 @@ module hazard_unit (
     assign id_uses_rs1 = id_r_type || id_i_type || id_s_type || id_b_type;
     assign id_uses_rs2 = id_r_type || id_s_type || id_b_type;
 
-    assign load_use_hazard = (idex_valid && (idex_rf_wr_data_sel == WB_SRC_MEM) && (idex_rd_addr != 5'd0) && (id_uses_rs1 && (idex_rd_addr == ifid_rs1_addr)) || (id_uses_rs2 && (idex_rd_addr == ifid_rs2_addr)));
+    assign load_use_hazard = (idex_valid && (idex_rf_wr_data_sel == WB_SRC_MEM) && (idex_rd_addr != 5'd0) && ((id_uses_rs1 && (idex_rd_addr == ifid_rs1_addr)) || (id_uses_rs2 && (idex_rd_addr == ifid_rs2_addr))));
 endmodule

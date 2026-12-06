@@ -1,12 +1,6 @@
 import risc_pkg::*;
 
 // Five-stage pipelined RV32I processor top-level.
-//
-// Pipeline stages:
-//   IF  -> IF/ID -> ID -> ID/EX -> EX -> EX/MEM -> MEM -> MEM/WB -> WB
-//
-// This is the basic pipeline integration only. Hazard detection, forwarding,
-// stalls, and flushes are intentionally not implemented yet.
 
 module top #(
     parameter RESET_PC = 32'h0000
@@ -21,7 +15,6 @@ module top #(
     logic [31:0] pc;
     logic [31:0] next_seq_pc;
     logic [31:0] next_pc;
-    logic reset_seen;
 
     logic imem_req;
     logic [31:0] imem_addr;
@@ -39,8 +32,6 @@ module top #(
     );
 
     fetch u_fetch (
-        .clk(clk),
-        .reset_n(reset_n),
         .pc(pc),
         .imem_req(imem_req),
         .imem_addr(imem_addr),
@@ -53,20 +44,10 @@ module top #(
     // The branch/jump decision is made in EX. The target is the EX ALU result.
     assign next_pc = ex_pc_redirect ? {ex_alu_res[31:1], 1'b0} : next_seq_pc;
 
-    // reset_seen is 0 on the first clock edge  after reset, so the PC olds at RESET_PC
-    // W/o this, instruction 0 is lost.
-    always_ff @(posedge clk or negedge reset_n) begin
-        if (!reset_n) begin
-            reset_seen <= 1'b0;
-        end else begin
-            reset_seen <= 1'b1;
-        end
-    end
-
     always_ff @(posedge clk or negedge reset_n) begin
         if (!reset_n) begin
             pc <= RESET_PC;
-        end else if (reset_seen && !load_use_hazard) begin
+        end else if (!load_use_hazard) begin
             pc <= next_pc;
         end 
     end
