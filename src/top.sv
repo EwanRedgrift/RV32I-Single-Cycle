@@ -9,9 +9,7 @@ module top #(
     input logic reset_n
 );
 
-    // ---------------------------------------------------------------------
     // IF: Instruction Fetch
-    // ---------------------------------------------------------------------
     logic [31:0] pc;
     logic [31:0] next_seq_pc;
     logic [31:0] next_pc;
@@ -52,9 +50,7 @@ module top #(
         end 
     end
 
-    // ---------------------------------------------------------------------
     // IF/ID: Fetch/Decode pipeline register
-    // ---------------------------------------------------------------------
     logic        ifid_valid;
     logic [31:0] ifid_pc;
     logic [31:0] ifid_instruction;
@@ -71,9 +67,7 @@ module top #(
         .instruction_out(ifid_instruction)
     );
 
-    // ---------------------------------------------------------------------
     // ID: Instruction Decode, Register Read, and Control Generation
-    // ---------------------------------------------------------------------
     logic [6:0] id_opcode;
     logic [2:0] id_funct3;
     logic [6:0] id_funct7;
@@ -174,9 +168,7 @@ module top #(
         .rs2_data(id_rs2_data)
     );
 
-    // ---------------------------------------------------------------------
     // ID/EX: Decode/Execute pipeline register
-    // ---------------------------------------------------------------------
     logic        idex_valid;
     logic [31:0] idex_pc;
     logic [4:0]  idex_rs1_addr;
@@ -258,25 +250,21 @@ module top #(
         .rf_wr_en_out(idex_rf_wr_en)
     );
     
-    // ---------------------------------------------------------------------
     // EX/MEM declarations (Needed by EX forwarding)
-    // ---------------------------------------------------------------------
-        logic        exmem_valid;
-        logic [31:0] exmem_alu_res;
-        logic [31:0] exmem_rs2_data;
-        logic [31:0] exmem_immediate;
-        logic [31:0] exmem_next_seq_pc;
-        logic [4:0]  exmem_rd_addr;
-        logic        exmem_dmem_req;
-        mem_size_t   exmem_dmem_size;
-        logic        exmem_dmem_wr_en;
-        logic        exmem_dmem_zero_extend;
-        wb_src_t     exmem_rf_wr_data_sel;
-        logic        exmem_rf_wr_en;
+    logic        exmem_valid;
+    logic [31:0] exmem_alu_res;
+    logic [31:0] exmem_rs2_data;
+    logic [31:0] exmem_immediate;
+    logic [31:0] exmem_next_seq_pc;
+    logic [4:0]  exmem_rd_addr;
+    logic        exmem_dmem_req;
+    mem_size_t   exmem_dmem_size;
+    logic        exmem_dmem_wr_en;
+    logic        exmem_dmem_zero_extend;
+    wb_src_t     exmem_rf_wr_data_sel;
+    logic        exmem_rf_wr_en;
 
-    // ---------------------------------------------------------------------
     // EX: Execute, Address Generation, and Branch Comparison
-    // ---------------------------------------------------------------------
     logic [1:0] fwd_rs1_sel, fwd_rs2_sel;
     logic [31:0] rs1_fwd, rs2_fwd; // operands after forwarding
     logic [31:0] ex_alu_a, ex_alu_b;
@@ -342,10 +330,7 @@ module top #(
 
     assign ex_pc_redirect = idex_valid && (idex_pc_sel || ex_branch_taken);
 
-    // ---------------------------------------------------------------------
     // EX/MEM: Execute/Memory pipeline register
-    // ---------------------------------------------------------------------
-
     ex_mem_reg u_ex_mem (
         .clk(clk),
         .reset_n(reset_n),
@@ -375,9 +360,7 @@ module top #(
         .rf_wr_en_out(exmem_rf_wr_en)
     );
 
-    // ---------------------------------------------------------------------
     // MEM: Data Memory Access
-    // ---------------------------------------------------------------------
     logic        dmem_req;
     logic [31:0] dmem_rd_data;
 
@@ -395,9 +378,7 @@ module top #(
         .dmem_rd_data(dmem_rd_data)
     );
 
-    // ---------------------------------------------------------------------
     // MEM/WB: Memory/Writeback pipeline register
-    // ---------------------------------------------------------------------
     mem_wb_reg u_mem_wb (
         .clk(clk),
         .reset_n(reset_n),
