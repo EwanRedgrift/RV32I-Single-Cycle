@@ -15,7 +15,7 @@ module test_bench();
   // Clock cycle counter to terminate simulation after 400 clock cycles
   always @(posedge clk) begin
     cycle_count <= cycle_count + 1;
-    if (cycle_count == 200) begin
+    if (cycle_count == 400) begin
       $finish;
     end
   end

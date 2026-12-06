@@ -84,6 +84,7 @@ module control (
 
         // JALR
         if (opcode == OPCODE_I_JALR) begin
+            ctrl_i.mem_valid = 1'b0;
             ctrl_i.pc_src_select = 1'b1;
             ctrl_i.wb_src = WB_SRC_PC;
             ctrl_i.alu_op = ADD;
